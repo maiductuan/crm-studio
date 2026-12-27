@@ -1,0 +1,51 @@
+{
+  "name": "crm-studio",
+  "version": "0.2.0",
+  "description": "CRM mã nguồn mở, tự triển khai cho công ty dịch vụ B2B",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.ts",
+    "build": "vite build web && node scripts/notices.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/test.ts",
+    "start:web": "node server/web.ts",
+    "start:worker": "node server/worker.ts",
+    "start:scheduler": "node server/scheduler.ts",
+    "migrate": "node server/cli/migrate.ts",
+    "admin:create": "node server/cli/create-admin.ts",
+    "eval:ai": "node scripts/eval-ai.ts",
+    "demo:seed": "node server/cli/seed-demo.ts",
+    "backup": "node server/cli/backup.ts",
+    "restore": "node server/cli/restore.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@fastify/cookie": "^11.1.6",
+    "@fastify/multipart": "^10.1.10",
+    "@fastify/static": "^11.0.0",
+    "fastify": "^5.12.10",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@fontsource/be-vietnam-pro": "^6.0.0",
+    "@tanstack/react-query": "^5.108.10",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "embedded-postgres": "17.12.0-beta.19",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.5",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.6"
+  }
+}
