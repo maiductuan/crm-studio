@@ -106,6 +106,9 @@ export function mcpGateway(app: FastifyInstance) {
     const res = await handler.fetch(new Request(`${own}/mcp`, { method: 'POST', headers, body: JSON.stringify(req.body ?? null) }), { parsedBody: req.body, authInfo: { token: '', clientId: who.tokenId, scopes: [], extra: who } })
     reply.code(res.status)
     res.headers.forEach((v, k) => { if (k !== 'cache-control') reply.header(k, v) })
+    // Semgrep lo XSS vì trả thẳng nội dung. Ở đây chỉ có JSON hoặc luồng sự kiện cho công cụ AI, không phải HTML;
+    // app.ts đã gửi nosniff và CSP, và trình duyệt không tự gắn được mã truy cập vào header.
+    // nosemgrep: javascript.express.security.audit.xss.direct-response-write.direct-response-write
     return reply.send(res.body ? Buffer.from(await res.arrayBuffer()) : undefined)
   })
   app.route({ method: ['GET', 'DELETE'], url: '/mcp', handler: async (_req, reply) => reply.code(405).header('allow', 'POST').send({ code: 'bad_request', message: 'Cổng MCP chỉ nhận POST' }) })
