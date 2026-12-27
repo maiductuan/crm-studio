@@ -13,7 +13,8 @@ export async function startPg(dir: string, port: number, opt: { persistent: bool
   const db = new EmbeddedPostgres({
     databaseDir: dir, user: 'crm', password: 'crm', port, persistent: opt.persistent,
     initdbFlags: ['--encoding=UTF8', '--locale=C'],
-    postgresFlags: ['-c', 'listen_addresses=127.0.0.1', ...(opt.fast ? ['-c', 'fsync=off', '-c', 'synchronous_commit=off', '-c', 'full_page_writes=off'] : [])],
+    postgresFlags: ['-c', 'listen_addresses=127.0.0.1', // Kiểm thử chạy giờ UTC như bản Docker, để lỗi múi giờ lộ ra ngay trên máy phát triển.
+      ...(opt.fast ? ['-c', 'timezone=UTC', '-c', 'fsync=off', '-c', 'synchronous_commit=off', '-c', 'full_page_writes=off'] : [])],
     onLog: m => log.push(String(m)), onError: m => log.push(String(m)),
   })
   try {

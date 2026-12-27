@@ -16,10 +16,11 @@ const deal = async (u: typeof a, value: number, x: { won?: string; close?: strin
   if (x.won) await t.pool.query(`update deals set stage_key='won', closed_at=${x.won} where id=$1`, [d.id])
   return d.id as string
 }
-const MONTH = `date_trunc('month', now() at time zone 'Asia/Ho_Chi_Minh') at time zone 'Asia/Ho_Chi_Minh'`
+// Lùi tháng theo giờ doanh nghiệp rồi mới đổi về mốc tuyệt đối, để không phụ thuộc múi giờ của máy chủ dữ liệu.
+const month = (back: number) => `((date_trunc('month', now() at time zone 'Asia/Ho_Chi_Minh') - interval '${back} months') at time zone 'Asia/Ho_Chi_Minh')`
 await deal(a, 100, { won: 'now()' })
-await deal(a, 40, { won: `(${MONTH}) - interval '1 month'` })
-await deal(a, 900, { won: `(${MONTH}) - interval '1 second'` })
+await deal(a, 40, { won: month(1) })
+await deal(a, 900, { won: `${month(0)} - interval '1 second'` })
 await deal(b, 70, { won: 'now()' })
 await deal(c, 5000, { won: 'now()' })
 const late = await deal(a, 10, { task: -5, close: '2020-01-01' }), none = await deal(a, 20)
@@ -44,7 +45,7 @@ test('Tổng quan: mỗi người chỉ thấy số trong phạm vi của mình'
 test('Tổng quan: so cùng kỳ, theo tháng và cảnh báo đúng', async () => {
   const d = await a.ok('GET', '/dashboard')
   // Cơ hội chốt giây cuối tháng trước nằm ngoài "cùng kỳ", trừ khi hôm nay là cuối một tháng dài hơn.
-  const { whole } = await t.one(t.pool, `select now() - (${MONTH}) >= (${MONTH}) - ((${MONTH}) - interval '1 month') whole`)
+  const { whole } = await t.one(t.pool, `select now() - ${month(0)} >= ${month(0)} - ${month(1)} whole`)
   assert.equal(d.won.prev_value, whole ? 940 : 40)
   assert.equal(d.months.length, 6); assert.equal(d.months.at(-1).value, 100); assert.equal(d.months.at(-2).value, 940)
   assert.deepEqual(d.alerts, { tasks: 1, unassigned: 0, no_schedule: 1, past_close: 1, quotes: 0 })
