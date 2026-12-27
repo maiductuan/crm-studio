@@ -1,5 +1,9 @@
 CRM Studio
-Copyright 2026 The CRM Studio Authors
+Copyright 2026 maiductuan
+https://github.com/maiductuan/crm-studio
+
+Apache-2.0 with additional conditions, see the LICENSE file. The user interface
+must keep the attribution "Xây dựng từ CRM Studio" linking to the address above.
 
 Giao diện dùng phông Be Vietnam Pro theo giấy phép SIL Open Font License 1.1.
 Thông báo giấy phép của các thư viện đóng gói trong giao diện nằm tại

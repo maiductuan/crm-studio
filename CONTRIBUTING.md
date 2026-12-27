@@ -13,4 +13,4 @@ Quy tắc của mã nguồn:
 - Hình trong `docs/images/` chụp từ dữ liệu demo (`npm run dev -- --seed`). Thay đổi giao diện đáng kể thì chụp lại.
 - Không đưa dữ liệu khách hàng thật, khóa hay log vận hành vào issue, mã hoặc kiểm thử.
 
-Đóng góp được nhận theo giấy phép Apache-2.0, Điều 5.
+Đóng góp được nhận theo giấy phép của dự án (Apache-2.0, Điều 5, kèm điều kiện bổ sung trong `LICENSE`). Không gỡ dòng ghi công trong `web/src/credit.tsx`.

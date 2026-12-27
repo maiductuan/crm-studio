@@ -2,6 +2,7 @@
 
 ## 0.2.0 (chưa phát hành)
 
+- Giấy phép Apache-2.0 thêm điều kiện giữ dòng ghi công. Trang đăng nhập và thanh bên có dòng nguồn dẫn về kho.
 - Trợ lý AI: tóm tắt hồ sơ, gợi ý việc tiếp theo, soạn kịch bản, nhập liệu từ văn bản có bước duyệt. Mặc định tắt.
 - Nhiều nhà cung cấp AI, khóa API nhập trên giao diện và mã hóa bằng `AI_SECRET`. Có ngân sách tháng, hạn mức mỗi người, che số điện thoại, email và mã số thuế, tùy chọn không dùng AI theo khách.
 - Giá token tự điền với Claude, OpenAI, Gemini, DeepSeek và OpenRouter.

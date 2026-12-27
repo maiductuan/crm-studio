@@ -26,6 +26,8 @@ Ví dụ, một agency tự cài bản tiêu chuẩn có thể nhập danh sách
 
 ### Lựa chọn giấy phép trước lần phát hành đầu tiên
 
+> **Đã chốt ngày 27-12-2026:** Apache-2.0 kèm điều kiện giữ dòng ghi công, xem `LICENSE`.
+
 **Đề xuất Apache-2.0** vì ưu tiên doanh nghiệp dễ tích hợp và giữ riêng phần tùy chỉnh. Giấy phép cho phép sửa đổi, phân phối và khai thác thương mại. Một công ty khác cũng có thể bán dịch vụ hosting hoặc phân phối bản sửa đổi mà không cần công khai mã sửa đổi theo giấy phép này. Khi phân phối lại, cần kèm giấy phép, đánh dấu tệp đã sửa và bảo lưu thông báo liên quan theo Điều 4, bao gồm nội dung ghi công từ NOTICE nếu áp dụng. Giấy phép không tự cấp quyền dùng thương hiệu của dự án để quảng bá dịch vụ bên thứ ba.
 
 Nếu chủ dự án muốn người dùng qua mạng có thể nhận mã nguồn tương ứng của phiên bản đã sửa đổi mà họ sử dụng, hãy cân nhắc AGPL-3.0 trước khi phát hành. Điều 13 đặt nghĩa vụ này cho phiên bản sửa đổi có hỗ trợ tương tác từ xa. Nghĩa vụ hướng tới người dùng tương tác qua mạng, không mặc nhiên yêu cầu đăng lên GitHub hay gửi thay đổi về dự án gốc.

@@ -64,4 +64,9 @@ Bug reports and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md
 
 ## License
 
-[Apache-2.0](LICENSE)
+[Apache-2.0 with additional conditions](LICENSE). You may use, modify, sell and host it, and you do not have to publish your changes, provided that you:
+
+- keep the visible "Xây dựng từ CRM Studio" (Built with CRM Studio) link to this repository, on the sign-in page and inside the app;
+- include `LICENSE` and `NOTICE` when you redistribute it.
+
+Because of the attribution condition, this is not plain Apache-2.0 and is not an OSI-approved license.

@@ -217,3 +217,9 @@ blockquote { margin: 0; font-size: 13px; color: var(--soft); overflow-wrap: anyw
 .splash { display: grid; place-items: center; min-height: 100dvh; } .splash img { animation: breathe 1.6s ease-in-out infinite; }
 @keyframes shimmer { from { background-position: 100vw 0; } to { background-position: -100vw 0; } } @keyframes appear { from { opacity: 0; } } @keyframes breathe { 50% { opacity: .55; transform: scale(.94); } }
 @media (prefers-reduced-motion: reduce) { .bone, .splash img { animation: none; } }
+
+/* Dòng ghi công: cuối thanh bên trên máy tính, cuối trang trên điện thoại. */
+.credit { font-size: 13px; line-height: 1.5; color: var(--soft); } .credit > a { font-weight: 600; } .credit small { display: block; font-size: 12px; } .credit a { color: inherit; } .credit a:hover { color: var(--brand-ink); }
+.side .credit { margin-top: auto; padding: 0 12px; } .stage > .credit { display: none; } .gate .credit { margin-top: 24px; text-align: center; }
+.mini .side .credit { padding: 0; font-size: 11px; text-align: center; } .mini .side .credit small { display: none; }
+@media (max-width: 860px) { .side .credit { display: none; } .stage > .credit { display: block; padding: 24px 16px; text-align: center; } }

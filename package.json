@@ -2,7 +2,7 @@
   "name": "crm-studio",
   "version": "0.2.0",
   "description": "CRM mã nguồn mở, tự triển khai cho công ty dịch vụ B2B",
-  "license": "Apache-2.0",
+  "license": "SEE LICENSE IN LICENSE",
   "private": true,
   "type": "module",
   "engines": {

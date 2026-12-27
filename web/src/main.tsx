@@ -9,6 +9,7 @@ import './styles.css'
 import { api, ApiError, dateTime, get, MeContext, readableBrand, ROLE, setLocale, useMe, type Me } from './api.ts'
 import { Avatar, Empty, Form, FormDialog, Input, Load, Menu, useDebounced, center } from './ui.tsx'
 import { IntakeDialog, useAi } from './ai.tsx'
+import { Credit } from './credit.tsx'
 import { CompanyDialog, DealDialog, LeadDialog, TaskDialog } from './forms.tsx'
 import { ArrowDownUp, Bell as BellIcon, Building2, ChartColumn, ClipboardPaste, ChevronDown, Gauge, Handshake, KeyRound, ListTodo, LogOut, Magnet, PanelLeftClose, PanelLeftOpen, Plus, Search as SearchIcon, Settings, Sun, Target, type LucideIcon } from 'lucide-react'
 import Today from './pages/Today.tsx'
@@ -24,7 +25,7 @@ const client = new QueryClient({ defaultOptions: { queries: { retry: (n, e) => n
 
 function Login() {
   const qc = useQueryClient()
-  return <main className="gate"><span className="logo" aria-hidden="true"><Handshake /></span><h1>CRM Studio</h1><Form submit="Đăng nhập" onSubmit={async v => { await api('POST', '/login', v); await qc.resetQueries() }}><Input label="Email" name="email" type="email" required autoFocus autoComplete="username" full /><Input label="Mật khẩu" name="password" type="password" required autoComplete="current-password" full /></Form><p className="muted">Quên mật khẩu? Quản trị viên có thể đặt lại cho bạn.</p></main>
+  return <main className="gate"><span className="logo" aria-hidden="true"><Handshake /></span><h1>CRM Studio</h1><Form submit="Đăng nhập" onSubmit={async v => { await api('POST', '/login', v); await qc.resetQueries() }}><Input label="Email" name="email" type="email" required autoFocus autoComplete="username" full /><Input label="Mật khẩu" name="password" type="password" required autoComplete="current-password" full /></Form><p className="muted">Quên mật khẩu? Quản trị viên có thể đặt lại cho bạn.</p><Credit /></main>
 }
 const PasswordFields = () => <><Input label="Mật khẩu hiện tại" name="current" type="password" required autoComplete="current-password" full /><Input label="Mật khẩu mới" name="next" type="password" required minLength={10} autoComplete="new-password" hint="Ít nhất 10 ký tự" full /></>
 const changePassword = async (v: Record<string, string>) => { await api('POST', '/me/password', v); await client.invalidateQueries() }
@@ -60,6 +61,7 @@ function Shell() {
         {user.has_business && user.role !== 'support' && <Menu className="quick" label={mini ? 'Thêm nhanh' : undefined} trigger={<><Plus /><span className="label">Thêm nhanh</span></>}>
           {([['lead', 'Lead', Magnet], ['deal', 'Cơ hội', Target], ['company', 'Khách hàng', Building2], ['task', 'Việc cần làm', ListTodo], ...(ai.on ? [['intake', 'Từ văn bản (AI)', ClipboardPaste]] : [])] as [string, string, LucideIcon][]).map(([k, l, I]) => <li key={k}><button onClick={() => setDlg(k)}><I />{l}</button></li>)}</Menu>}
         <nav aria-label="Chính" ref={menu}>{nav.map(([to, l, I]) => <NavLink key={to} to={to} end={to === '/'} title={mini ? l : undefined}><I /><span className="label">{l}</span></NavLink>)}</nav>
+        <Credit />
       </aside>
       <div className="stage">
         <div className="top">{user.has_business ? <Search /> : <span />}<div className="actions"><Bell />
@@ -73,6 +75,7 @@ function Shell() {
           {user.role === 'admin' && <Route path="/admin/*" element={<Admin />} />}
           <Route path="*" element={user.has_business ? <Empty>Không tìm thấy trang này. <Link to="/">Về Việc hôm nay</Link></Empty> : <Navigate to="/admin" replace />} />
         </Routes></main>
+        <Credit />
       </div>
       {dlg === 'password' && <FormDialog title="Đổi mật khẩu" submit="Đổi mật khẩu" onClose={close} onSubmit={changePassword}><PasswordFields /></FormDialog>}
       {dlg === 'lead' && <LeadDialog onClose={close} onDone={x => go(`/leads/${x.id}`)} />}

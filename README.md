@@ -10,7 +10,7 @@ Mỗi sáng nhân viên biết phải liên hệ ai, đã trao đổi gì và c�
 Quản lý thấy ngay tháng này đạt bao nhiêu, cơ hội nào đang bị bỏ quên.
 
 [![CI](https://github.com/maiductuan/crm-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/maiductuan/crm-studio/actions/workflows/ci.yml)
-[![Giấy phép Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-0f6b5c)](LICENSE)
+[![Giấy phép Apache-2.0 kèm điều kiện ghi công](https://img.shields.io/badge/license-Apache--2.0%20%2B%20ghi%20c%C3%B4ng-0f6b5c)](LICENSE)
 ![Node.js 24+](https://img.shields.io/badge/node-%E2%89%A5%2024-0f6b5c)
 ![PostgreSQL 17](https://img.shields.io/badge/postgresql-17-0f6b5c)
 ![React 19](https://img.shields.io/badge/react-19-0f6b5c)
@@ -161,4 +161,11 @@ Rất hoan nghênh báo lỗi, góp ý và pull request. Đọc [CONTRIBUTING.md
 
 ## Giấy phép
 
-[Apache-2.0](LICENSE). Giấy phép không cấp quyền dùng tên và biểu trưng của dự án để quảng bá dịch vụ của bên thứ ba.
+[Apache-2.0 kèm điều kiện bổ sung](LICENSE). Bạn được dùng, sửa, bán và chạy thành dịch vụ, không bắt buộc công khai mã đã sửa, miễn là:
+
+- Giữ dòng **Xây dựng từ CRM Studio** dẫn về kho này, ở trang đăng nhập và trong ứng dụng.
+- Kèm tệp `LICENSE` và `NOTICE` khi phân phối lại.
+
+Vì có điều kiện ghi công trên giao diện, đây không phải Apache-2.0 thuần và chưa được OSI công nhận là giấy phép mã nguồn mở. Muốn bỏ dòng ghi công, hãy liên hệ chủ dự án.
+
+Giấy phép không cấp quyền dùng tên và biểu trưng của dự án để quảng bá dịch vụ của bên thứ ba.
