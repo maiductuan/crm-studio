@@ -23,4 +23,6 @@ updates:
     schedule: { interval: weekly }
     cooldown: { default-days: 7 }
     # Lên phiên bản lớn cần người làm: PostgreSQL phải chuyển dữ liệu, Node phải đổi cả CI.
-    ignore: [{ dependency-name: '*', update-types: ['version-update:semver-major'] }]
+    ignore:
+      - { dependency-name: '*', update-types: ['version-update:semver-major'] }
+      - { dependency-name: crm-studio } # Image tự build, không có trên Docker Hub.
