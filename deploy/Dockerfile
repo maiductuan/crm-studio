@@ -1,11 +1,11 @@
-FROM node:24-alpine AS build
+FROM node:26-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
 RUN npm run typecheck && npm run build && npm prune --omit=dev
 
-FROM node:24-alpine
+FROM node:26-alpine
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=3000 FILES_DIR=/data/files
 WORKDIR /app
 RUN mkdir -p /data/files /backups && chown -R node:node /data /backups
