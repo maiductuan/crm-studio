@@ -5,7 +5,7 @@ import { secureCookies, VERSION } from '../config.ts'
 import { AppError, invalid } from '../errors.ts'
 import { DUMMY_HASH, hashPassword, randomToken, sha256, verifyPassword } from '../lib/password.ts'
 import { hasBusiness, isManager, loadUser } from '../access.ts'
-import { audit } from '../domain.ts'
+import { audit, revokeTokens } from '../domain.ts'
 import { getConfig } from '../settings.ts'
 import { parse } from '../http.ts'
 
@@ -15,19 +15,25 @@ const cookieOpts = { path: '/', httpOnly: true, sameSite: 'strict' as const, sec
 
 export const newPassword = z.string().min(10, 'Mật khẩu cần ít nhất 10 ký tự').max(200)
 
-/** Giới hạn đăng nhập sai theo email và theo IP, giữ trong bộ nhớ của tiến trình web. */
-const failures = new Map<string, { n: number; until: number }>()
 const WINDOW = 15 * 60_000
-function blocked(key: string, max: number) {
-  const f = failures.get(key)
-  if (f && f.until < Date.now()) { failures.delete(key); return false }
-  return !!f && f.n >= max
+/** Đếm số lần nhập sai trong 15 phút, giữ trong bộ nhớ của tiến trình web. */
+export function limiter() {
+  const failures = new Map<string, { n: number; until: number }>()
+  return {
+    blocked(key: string, max: number) {
+      const f = failures.get(key)
+      if (f && f.until < Date.now()) { failures.delete(key); return false }
+      return !!f && f.n >= max
+    },
+    fail(key: string) {
+      if (failures.size > 10_000) for (const [k, f] of failures) if (f.until < Date.now()) failures.delete(k)
+      failures.set(key, { n: (failures.get(key)?.n ?? 0) + 1, until: Date.now() + WINDOW })
+    },
+    clear(key: string) { failures.delete(key) },
+  }
 }
-function fail(key: string) {
-  if (failures.size > 10_000) for (const [k, f] of failures) if (f.until < Date.now()) failures.delete(k)
-  const f = failures.get(key)
-  failures.set(key, { n: (f?.n ?? 0) + 1, until: Date.now() + WINDOW })
-}
+// Giới hạn đăng nhập sai theo email và theo IP.
+const { blocked, fail, clear } = limiter()
 
 export function authRoutes(app: FastifyInstance) {
   app.post('/login', { config: { public: true } }, async (req, reply) => {
@@ -41,7 +47,7 @@ export function authRoutes(app: FastifyInstance) {
       fail(byMail); fail(byIp)
       throw new AppError(401, 'bad_login', 'Email hoặc mật khẩu không đúng')
     }
-    failures.delete(byMail)
+    clear(byMail)
     const token = randomToken()
     await pool.query('insert into sessions(token_hash,user_id,expires_at) values ($1,$2, now() + make_interval(days => $3))', [sha256(token), user.id, DAYS])
     await audit(pool, user.id, 'login', 'user', user.id)
@@ -70,6 +76,7 @@ export function authRoutes(app: FastifyInstance) {
     await tx(async c => {
       await c.query('update users set password_hash=$2, must_change_password=false where id=$1', [req.user.id, hash])
       await c.query('delete from sessions where user_id=$1 and token_hash<>$2', [req.user.id, req.sessionHash])
+      await revokeTokens(c, req.user.id, req.user.id)
       await audit(c, req.user.id, 'password_change', 'user', req.user.id)
     })
     return { ok: true }

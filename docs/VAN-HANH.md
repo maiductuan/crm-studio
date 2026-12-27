@@ -42,7 +42,7 @@ docker compose run --rm tools node server/cli/restore.ts /backups/2027-01-15
 docker compose --profile https up -d
 ```
 
-Khi thử phục hồi, để trống `WEBHOOK_URL` để không gửi sự kiện ra ngoài. Khi chuyển hẳn sang máy mới, dừng `worker` và `scheduler` ở máy cũ trước khi sao lưu lần cuối. Mọi người phải đăng nhập lại sau phục hồi.
+Khi thử phục hồi, để trống `WEBHOOK_URL` để không gửi sự kiện ra ngoài. Khi chuyển hẳn sang máy mới, dừng `worker` và `scheduler` ở máy cũ trước khi sao lưu lần cuối. Mọi người phải đăng nhập lại và tạo lại mã kết nối công cụ AI sau phục hồi.
 
 Không chạy lệnh phục hồi trên bản cài đang dùng. Hãy phục hồi sang máy khác theo định kỳ để chắc chắn bản sao lưu dùng được.
 
@@ -57,6 +57,33 @@ Không chạy lệnh phục hồi trên bản cài đang dùng. Hãy phục hồ
 - Migration 002 chỉ thêm bảng và cột, không sửa hồ sơ cũ. Bản sao lưu 0.1.0 phục hồi được thẳng vào 0.2.0.
 - Trợ lý AI tắt sau khi nâng cấp. Không dùng AI thì không cần cấu hình gì thêm.
 - Muốn dùng AI thì thêm `AI_SECRET` vào `.env` rồi chạy lại `docker compose --profile https up -d`.
+
+### Từ 0.2.0 lên 0.3.0
+
+- Migration 004 chỉ thêm bảng. Bản sao lưu 0.1.0 và 0.2.0 phục hồi được thẳng vào 0.3.0.
+- Cổng MCP tắt sau khi nâng cấp.
+- Cảnh báo cơ hội chạy ngay với ngưỡng mặc định: 14 ngày chưa liên hệ, 30 ngày ở một giai đoạn, dời một việc 3 lần. Lần quét đầu có thể báo nhiều cơ hội cũ. Chỉnh ở Quản trị > Cấu hình.
+- Dùng reverse proxy riêng thì chuyển cả `/mcp` tới `web`. Cấu hình Caddy kèm theo đã chuyển mọi đường dẫn.
+
+## Cơ hội cần chú ý
+
+Danh sách trên Tổng quan và Hôm nay luôn tính lại khi mở trang, nên cơ hội đã xử lý biến mất ngay. Riêng thông báo do lượt quét 07:30 mỗi ngày làm việc gửi, theo múi giờ doanh nghiệp, mỗi người một thông báo gộp mỗi ngày, trưởng nhóm có thêm một thông báo của nhóm. Cần `scheduler` và `worker` đang chạy; khởi động trễ trong ngày thì vẫn quét bù.
+
+Để sau hoặc báo không đúng đều ẩn cơ hội 7 ngày. Cơ hội hiện lại sớm hơn khi có dấu hiệu mới hoặc đổi người phụ trách.
+
+## Kết nối công cụ AI (MCP)
+
+1. Vào Quản trị > Kết nối AI, đọc phần rủi ro rồi bật.
+2. Mỗi nhân viên mở menu tài khoản > Kết nối công cụ AI, tạo mã 30 hoặc 90 ngày, rồi chạy lệnh cài hiện trên màn hình.
+
+Cần biết trước khi bật:
+
+- CRM không kiểm soát công cụ của nhân viên gửi dữ liệu đi đâu. Hãy quy định công cụ nào được dùng.
+- Ghi chú của khách có thể chứa câu lệnh cài bẫy AI. CRM chỉ cho đọc, nhưng công cụ của nhân viên có thể còn quyền ở nơi khác như email.
+- Tên khách và nội dung trao đổi không được che.
+- Dùng HTTPS khi truy cập từ máy khác, vì mã đi kèm từng yêu cầu.
+
+Mã mất hiệu lực khi hết hạn, bị thu hồi, đổi hoặc đặt lại mật khẩu, khóa tài khoản, hoặc phục hồi từ bản sao lưu. Đổi vai trò có hiệu lực ngay ở lượt gọi kế tiếp. Nghi lộ mã thì thu hồi ở Quản trị > Kết nối AI; tắt cổng sẽ chặn mọi mã.
 
 ## Trợ lý AI
 
@@ -161,4 +188,5 @@ Mục tiêu tính theo giá trị cơ hội thắng trong tháng, đặt cho t�
 - **Đăng nhập xong quay lại màn hình đăng nhập**: `APP_URL` dùng `https://` nhưng đang truy cập bằng `http://`.
 - **Không thấy khối Trợ lý AI**: AI đang tắt, khóa API không đọc được, hoặc tài khoản không có quyền xem dữ liệu kinh doanh.
 - **AI báo hết ngân sách dù chi phí thấp**: mỗi lượt giữ trước mức tối đa, trả lại phần thừa khi xong. Lượt không rõ đã bị tính tiền hay chưa thì tính theo mức giữ.
+- **Công cụ AI báo mã không hợp lệ**: cổng MCP đang tắt, mã hết hạn hoặc đã bị thu hồi. CRM cố ý trả cùng một câu cho mọi trường hợp.
 - **Báo thử quá nhiều lần**: giới hạn tự hết sau 15 phút, hoặc khởi động lại `web`.

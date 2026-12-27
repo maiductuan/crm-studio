@@ -1,5 +1,15 @@
 # Lịch sử thay đổi
 
+## 0.3.0 (chưa phát hành)
+
+- Cơ hội cần chú ý: phát hiện cơ hội lâu chưa liên hệ, báo giá chưa phản hồi, thiếu hoặc quá hạn việc, quá ngày dự kiến chốt, đứng một giai đoạn quá lâu, dời hẹn nhiều lần. Dùng quy tắc, không cần AI. Có tạo việc ngay, để sau 7 ngày, báo cảnh báo không đúng.
+- Mỗi sáng ngày làm việc lúc 07:30, người phụ trách nhận một thông báo gộp nếu có cơ hội cần chú ý. Trưởng nhóm nhận thêm một thông báo của nhóm.
+- Ba ngưỡng cảnh báo chỉnh được trong Quản trị > Cấu hình.
+- Cổng MCP: hỏi CRM từ Claude Code hoặc công cụ AI hỗ trợ MCP bằng mã truy cập cá nhân. Có 7 công cụ, chỉ đọc, theo đúng quyền của người dùng, che số điện thoại, email và mã số thuế. Mặc định tắt.
+- Quản trị > Kết nối AI: bật tắt cổng, giới hạn số dòng đọc mỗi ngày, thu hồi mã, nhật ký 90 ngày.
+- API `GET /dashboard` không còn trường `attention`, thay bằng `GET /risks`.
+- Nâng cấp: xem mục Từ 0.2.0 lên 0.3.0 trong `docs/VAN-HANH.md`.
+
 ## 0.2.0 (chưa phát hành)
 
 - Giấy phép Apache-2.0 thêm điều kiện giữ dòng ghi công. Trang đăng nhập và thanh bên có dòng nguồn dẫn về kho.

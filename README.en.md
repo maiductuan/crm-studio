@@ -15,7 +15,7 @@
 ![Overview page: monthly target progress, six months of won deals, and deals that need attention](docs/images/tong-quan.webp)
 
 > [!NOTE]
-> The interface and most documentation are in Vietnamese. Version 0.2.0 has not been formally released, so test it, including restoring from a backup, before you store real data.
+> The interface and most documentation are in Vietnamese. Version 0.3.0 has not been formally released, so test it, including restoring from a backup, before you store real data.
 
 ## AI assistant
 
@@ -31,9 +31,20 @@ The assistant is off by default and saves nothing until a person approves it. It
 > [!IMPORTANT]
 > The AI features are tested automatically against a mock server and have not been verified with each real provider. Use the **Kiểm tra** (Test) button after you enter a key.
 
+### Ask your CRM from Claude Code (MCP)
+
+CRM Studio includes an MCP server at `/mcp`. Each user creates a personal token under **Kết nối công cụ AI** in the account menu, then connects:
+
+```sh
+claude mcp add --transport http crm-studio https://crm.example.com/mcp --header "Authorization: Bearer <your token>"
+```
+
+Access is read-only and limited to what that user may see. Phone numbers, email addresses, and tax codes are masked; names and conversation text are not. It is off by default. Administrators can turn it on, set a daily row limit, review the call log, and revoke tokens.
+
 ## Features
 
 - **Today**: overdue and upcoming tasks, quotes awaiting a reply, and customers with nothing scheduled.
+- **Deals at risk**: rule-based alerts for quiet deals, unanswered quotes, passed close dates, and stalled stages, with the reason shown. No AI needed.
 - **Overview and monthly targets**: progress per person, team, and company, limited to what each user may see.
 - **Deals**: Kanban board and list, stage history, quote versions, win and loss reasons.
 - **Leads and customers**: duplicate warnings, assignment, sharing, files, and handover when someone leaves.

@@ -10,8 +10,8 @@ import pg from 'pg'
 import { env, VERSION } from './config.ts'
 import { migrate, one, pool, rows, tx } from './db.ts'
 
-/** Dữ liệu tạm hoặc phụ thuộc máy chủ, không mang sang bản phục hồi. */
-const SKIP = ['schema_migrations', 'sessions', 'idempotency_keys', 'heartbeats']
+/** Dữ liệu tạm hoặc phụ thuộc máy chủ, không mang sang bản phục hồi. Mã truy cập bị bỏ qua để phục hồi không làm sống lại mã đã thu hồi. */
+const SKIP = ['schema_migrations', 'sessions', 'idempotency_keys', 'heartbeats', 'api_tokens']
 const listTables = async (c: any): Promise<string[]> =>
   (await rows(c, `select tablename t from pg_tables where schemaname='public' order by 1`)).map(r => r.t).filter(t => !SKIP.includes(t))
 

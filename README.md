@@ -12,6 +12,7 @@ Quản lý thấy ngay tháng này đạt bao nhiêu, cơ hội nào đang bị 
 
 [![CI](https://github.com/maiductuan/crm-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/maiductuan/crm-studio/actions/workflows/ci.yml)
 [![Giấy phép Apache-2.0 kèm điều kiện ghi công](https://img.shields.io/badge/license-Apache--2.0%20%2B%20ghi%20c%C3%B4ng-0f6b5c)](LICENSE)
+[![MCP: kết nối Claude Code](https://img.shields.io/badge/MCP-Claude%20Code-6b4fbb)](#hỏi-crm-từ-công-cụ-ai-của-bạn-mcp)
 [![AI: Claude, OpenAI, Gemini, DeepSeek, Ollama](https://img.shields.io/badge/AI-Claude%20%7C%20OpenAI%20%7C%20Gemini%20%7C%20DeepSeek%20%7C%20Ollama-6b4fbb)](#trợ-lý-ai)
 ![Node.js 24+](https://img.shields.io/badge/node-%E2%89%A5%2024-0f6b5c)
 ![PostgreSQL 17](https://img.shields.io/badge/postgresql-17-0f6b5c)
@@ -26,7 +27,7 @@ Quản lý thấy ngay tháng này đạt bao nhiêu, cơ hội nào đang bị 
 ![Trang Tổng quan: tiến độ mục tiêu tháng, giá trị chốt 6 tháng và cơ hội cần chú ý](docs/images/tong-quan.webp)
 
 > [!NOTE]
-> Phiên bản 0.2.0 chưa phát hành chính thức. Hãy chạy thử và kiểm tra việc phục hồi từ bản sao lưu trước khi đưa dữ liệu thật vào. Phần đã và chưa kiểm chứng được ghi ở [docs/NGHIEM-THU.md](docs/NGHIEM-THU.md).
+> Phiên bản 0.3.0 chưa phát hành chính thức. Hãy chạy thử và kiểm tra việc phục hồi từ bản sao lưu trước khi đưa dữ liệu thật vào. Phần đã và chưa kiểm chứng được ghi ở [docs/NGHIEM-THU.md](docs/NGHIEM-THU.md).
 
 ## Vì sao chọn CRM Studio
 
@@ -59,6 +60,18 @@ Quản lý thấy ngay tháng này đạt bao nhiêu, cơ hội nào đang bị 
 > [!IMPORTANT]
 > Phần AI đã kiểm thử tự động với máy chủ giả lập, chưa kiểm chứng với từng nhà cung cấp thật. Sau khi nhập khóa, hãy bấm **Kiểm tra** trong cài đặt. Cách bật: [docs/VAN-HANH.md](docs/VAN-HANH.md).
 
+### Hỏi CRM từ công cụ AI của bạn (MCP)
+
+Nối Claude Code hoặc công cụ hỗ trợ MCP vào CRM rồi hỏi bằng tiếng Việt: "Tuần này cơ hội nào sắp mất?", "Khách Mộc Việt đang tới đâu?". Mỗi người tự tạo mã ở menu tài khoản, mục **Kết nối công cụ AI**, rồi dán lệnh hiện ra:
+
+```sh
+claude mcp add --transport http crm-studio https://crm.congty.vn/mcp --header "Authorization: Bearer <mã của bạn>"
+```
+
+- Chỉ đọc, trong đúng quyền của người tạo mã. Khách đánh dấu không dùng AI bị ẩn hoàn toàn.
+- Số điện thoại, email và mã số thuế được che. Tên khách và nội dung trao đổi vẫn đi tới công cụ AI mà nhân viên dùng.
+- Mặc định tắt. Quản trị viên bật, giới hạn số dòng đọc mỗi ngày, xem nhật ký và thu hồi mã.
+
 ## Tính năng
 
 ### Biết hôm nay phải làm gì
@@ -66,6 +79,10 @@ Quản lý thấy ngay tháng này đạt bao nhiêu, cơ hội nào đang bị 
 Việc quá hạn, đến hạn, báo giá chờ phản hồi và khách chưa có lịch nằm chung một trang. Ghi kết quả và hẹn lần sau trên cùng một biểu mẫu.
 
 ![Trang Việc hôm nay](docs/images/viec-hom-nay.webp)
+
+### Không bỏ quên cơ hội
+
+CRM tự tìm cơ hội có nguy cơ mất: lâu chưa liên hệ, báo giá chưa phản hồi, quá ngày dự kiến chốt, đứng một giai đoạn quá lâu, dời hẹn nhiều lần. Mỗi cơ hội ghi rõ lý do và có nút tạo việc ngay. Phần này dùng quy tắc nên không cần AI.
 
 ### Theo dõi cơ hội trên bảng Kanban
 

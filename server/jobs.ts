@@ -4,6 +4,7 @@ import { env } from './config.ts'
 import { enqueue, linkOf, notify } from './domain.ts'
 import { aiHousekeeping } from './ai/runs.ts'
 import { commitImport } from './modules/imports.ts'
+import { scanDay, scanRisks } from './risks.ts'
 
 const MAX_ATTEMPTS = 6
 
@@ -19,6 +20,7 @@ const handlers: Record<string, (c: any, payload: any) => Promise<void>> = {
     await c.query('update reminders set status=$2 where id=$1', [id, ok ? 'sent' : 'void'])
   },
   async import(c, { id }) { await commitImport(c, id) },
+  async risk_scan(c, { day }) { await scanRisks(c, day) },
   /** Gửi ít nhất một lần; bên nhận loại trùng theo mã sự kiện. */
   async outbox(c, { id }) {
     const e = await one(c, 'select * from outbox_events where id=$1 for update', [id])
@@ -72,7 +74,7 @@ export async function drainJobs(max = 1000) {
   return n
 }
 
-export async function schedulerTick() {
+export async function schedulerTick(at = new Date()) {
   await tx(async c => {
     for (const r of await rows(c, `select id from reminders where status='pending' and remind_at <= now() order by remind_at limit 500`))
       await enqueue(c, 'reminder', { id: r.id }, `reminder:${r.id}`)
@@ -80,6 +82,11 @@ export async function schedulerTick() {
     await c.query(`delete from idempotency_keys where created_at < now() - interval '2 days'`)
     await c.query(`delete from jobs where status='done' and created_at < now() - interval '14 days'`)
     await aiHousekeeping(c)
+    // Mỗi ngày một việc nhờ khóa chống lặp, nên khởi động trễ trong ngày vẫn quét bù đúng một lần.
+    const day = await scanDay(c, at)
+    if (day) await enqueue(c, 'risk_scan', { day }, `risk:${day}`)
+    await c.query(`delete from deal_risks where created_at < now() - interval '90 days'`)
+    await c.query(`delete from mcp_calls where at < now() - interval '90 days'`)
   })
 }
 

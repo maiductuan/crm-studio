@@ -56,6 +56,7 @@ export type CustomField = { entity: 'lead' | 'company' | 'deal'; key: string; la
 export type Config = {
   businessName: string; brandColor: string; timezone: string; currency: string; workdays: number[]
   leadFirstContactHours: number; quoteFollowupDays: number; reminderMinutesBefore: number; allowSkipStages: boolean
+  riskQuietDays: number; riskStageDays: number; riskMoves: number
   stages: Stage[]; sources: { key: string; name: string }[]; lossReasons: string[]; disqualifyReasons: string[]; customFields: CustomField[]
 }
 export type Me = {

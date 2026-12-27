@@ -15,7 +15,7 @@ export const env = {
   get webhookSecret() { return process.env.WEBHOOK_SECRET ?? '' },
 }
 export const secureCookies = env.appUrl.startsWith('https://')
-export const VERSION = '0.2.0'
+export const VERSION = '0.3.0'
 
 const isLocal = /^http:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(env.appUrl)
 export function assertRuntimeConfig() {

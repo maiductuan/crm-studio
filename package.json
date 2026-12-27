@@ -1,6 +1,6 @@
 {
   "name": "crm-studio",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "CRM mã nguồn mở tích hợp trợ lý AI, tự triển khai cho công ty dịch vụ B2B",
   "keywords": ["crm", "ai", "ai-assistant", "llm", "claude", "openai", "gemini", "ollama", "self-hosted", "sales", "b2b", "vietnamese"],
   "license": "SEE LICENSE IN LICENSE",
@@ -29,6 +29,7 @@
     "@fastify/cookie": "^11.1.6",
     "@fastify/multipart": "^10.1.10",
     "@fastify/static": "^11.0.0",
+    "@modelcontextprotocol/server": "^2.6.0",
     "fastify": "^5.12.10",
     "pg": "^8.23.1",
     "zod": "^4.6.7"

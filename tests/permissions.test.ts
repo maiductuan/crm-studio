@@ -21,7 +21,7 @@ test('người được chia sẻ không chiếm được khách hàng, không m
   await boss1.ok('POST', `/companies/${co.id}/transfer`, { to: boss1.id })
 })
 
-const VIEW = { sales: ['any', 'business'], lead: ['any', 'business', 'manager', 'handover', 'tags'], director: ['any', 'business', 'manager', 'handover', 'tags'], admin: ['any', 'admin', 'handover', 'tags'], support: ['any', 'business', 'manager'] } as const
+const VIEW = { sales: ['any', 'business', 'tools'], lead: ['any', 'business', 'manager', 'handover', 'tags', 'tools'], director: ['any', 'business', 'manager', 'handover', 'tags', 'tools'], admin: ['any', 'admin', 'handover', 'tags'], support: ['any', 'business', 'manager'] } as const
 test('mọi API với mọi vai trò: ngoài quyền thì bị từ chối trước khi đọc nội dung', async () => {
   const { POLICY } = await import('../server/policy.ts')
   const who = { sales: guest, lead: boss2, director: await t.user('gd', 'director'), admin: await t.user('qt', 'admin'), support: await t.user('ht', 'support', { access_expires_at: new Date(Date.now() + 3_600_000).toISOString() }) }

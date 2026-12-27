@@ -15,6 +15,10 @@ export const notify = (c: Db, userId: string, title: string, link: string | null
 export const enqueue = (c: Db, kind: string, payload: unknown, dedupe?: string) =>
   c.query('insert into jobs(kind,payload,dedupe_key) values ($1,$2,$3) on conflict (dedupe_key) do nothing', [kind, payload, dedupe ?? null])
 
+/** Thu hồi mọi mã truy cập của một người khi khóa tài khoản hoặc đổi mật khẩu. */
+export const revokeTokens = (c: Db, userId: string, by: string) =>
+  c.query('update api_tokens set revoked_at=now(), revoked_by=$2 where user_id=$1 and revoked_at is null', [userId, by])
+
 export const linkOf = (p: Parent) =>
   p.deal_id ? `/deals/${p.deal_id}` : p.lead_id ? `/leads/${p.lead_id}` : p.company_id ? `/companies/${p.company_id}` : '/'
 

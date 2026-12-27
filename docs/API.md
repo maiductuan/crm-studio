@@ -28,6 +28,8 @@
 | `GET /targets?month=YYYY-MM` | Mục tiêu tháng của người trong phạm vi. Chỉ quản lý |
 | `PUT /targets` | Đặt mục tiêu: `{ month, items: [{ user_id, amount }] }`. `amount` bằng 0 là bỏ mục tiêu |
 | `GET /dashboard?owner=&team=` | Tổng quan hiện tại trong phạm vi của người gọi |
+| `GET /risks?owner=&team=&limit=` | Cơ hội cần chú ý, tính tại thời điểm gọi: mức, dấu hiệu và lý do. `limit` tối đa 200 |
+| `POST /risks/:id/snooze`, `/risks/:id/feedback` | Để sau 7 ngày, báo cảnh báo không đúng. `422` khi cơ hội không còn trong danh sách |
 | `GET /reports?from=&to=&owner=` | Báo cáo |
 | `POST /imports`, `/imports/:id/commit` | Nhập CSV |
 | `GET /exports/companies\|contacts\|leads\|deals` | Xuất CSV |
@@ -51,6 +53,28 @@
 | `POST /ai/price` | Tra giá token của một model. `price` là `null` khi không biết chắc, chỉ quản trị |
 
 Chỉ người tạo xem được kết quả của lượt chạy. Lượt của người khác trả `404`.
+
+## Cổng MCP
+
+`POST /mcp` (không nằm dưới `/api`) nhận JSON-RPC theo chuẩn MCP, xác thực bằng `Authorization: Bearer <mã>`. Không giữ phiên, không mở luồng dài. Mã truy cập không dùng được cho `/api`, cookie đăng nhập không dùng được cho `/mcp`.
+
+| Công cụ | Trả về |
+|---|---|
+| `viec_hom_nay` | Việc quá hạn, việc hôm nay, báo giá chờ phản hồi |
+| `tim_ho_so` | Lead, khách hàng, cơ hội khớp từ khóa |
+| `danh_sach_co_hoi` | Cơ hội theo bộ lọc |
+| `xem_ho_so` | Chi tiết một hồ sơ và trao đổi gần đây |
+| `tong_quan` | Số liệu trang Tổng quan |
+| `bao_cao` | Báo cáo theo khoảng ngày |
+| `co_hoi_rui_ro` | Cơ hội cần chú ý kèm lý do |
+
+Tham số chi tiết nằm trong `server/tools.ts` và được trả về qua `tools/list`. Mỗi mã gọi tối đa 60 lượt mỗi phút, mỗi người đọc tối đa 500 dòng hồ sơ mỗi ngày (chỉnh được).
+
+| Lệnh dưới `/api` | Việc |
+|---|---|
+| `GET, POST /me/tokens`, `DELETE /me/tokens/:id` | Mã của chính mình. Tạo mã cần mật khẩu, mã chỉ trả về một lần |
+| `GET, PUT /mcp/settings` | Bật tắt và giới hạn, chỉ quản trị. Mỗi lần bật cần `acknowledge: true` |
+| `GET /mcp/tokens`, `DELETE /mcp/tokens/:id`, `GET /mcp/calls` | Mã của mọi người và nhật ký, chỉ quản trị |
 
 ## Sự kiện gửi ra ngoài
 

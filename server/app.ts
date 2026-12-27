@@ -23,6 +23,8 @@ import { fileRoutes } from './modules/files.ts'
 import { tagRoutes } from './modules/tags.ts'
 import { aiRoutes } from './modules/ai.ts'
 import { targetRoutes } from './modules/targets.ts'
+import { riskRoutes } from './modules/risks.ts'
+import { mcpGateway, mcpRoutes } from './modules/mcp.ts'
 import { enforce, requirePolicy } from './policy.ts'
 
 declare module 'fastify' { interface FastifyContextConfig { public?: boolean } }
@@ -73,9 +75,12 @@ export async function buildApp() {
       }
     })
     api.get('/health', { config: { public: true } }, async () => { await pool.query('select 1'); return { ok: true } })
-    for (const r of [authRoutes, adminRoutes, customerRoutes, leadRoutes, dealRoutes, taskRoutes, reportRoutes, dashboardRoutes, importRoutes, fileRoutes, tagRoutes, aiRoutes, targetRoutes]) r(api as any)
+    for (const r of [authRoutes, adminRoutes, customerRoutes, leadRoutes, dealRoutes, taskRoutes, reportRoutes, dashboardRoutes, importRoutes, fileRoutes, tagRoutes, aiRoutes, targetRoutes, riskRoutes, mcpRoutes]) r(api as any)
     api.setNotFoundHandler(async () => { throw new AppError(404, 'not_found', 'Không có địa chỉ API này') })
   }, { prefix: '/api' })
+
+  // Cổng cho công cụ AI nằm ngoài /api: chỉ nhận mã truy cập qua header, không nhận cookie đăng nhập.
+  mcpGateway(app)
 
   const dist = fileURLToPath(new URL('../web/dist', import.meta.url))
   if (existsSync(dist)) {

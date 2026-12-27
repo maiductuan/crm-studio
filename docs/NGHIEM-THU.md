@@ -35,3 +35,17 @@
 Chưa đo được chất lượng câu trả lời, thời gian chờ và chi phí thật. Không bật với dữ liệu khách thật trước khi T31 đạt.
 
 Kiểm thử tải và đo thời gian cài đặt 30 phút chưa thực hiện.
+
+## Phiên bản 0.3.0
+
+Đối chiếu với mục 10 của [KE-HOACH-V0.3.md](KE-HOACH-V0.3.md). T42 đến T45 thuộc các phần chưa làm.
+
+| Mã | Trạng thái | Bằng chứng |
+|---|---|---|
+| T33 | Tự động và so sánh một lần | `tests/mcp.test.ts`. So 148 cặp trả lời API trước và sau khi tách truy vấn trên dữ liệu demo, không khác biệt (27-12-2026) |
+| T34 | Tự động | `tests/mcp.test.ts` |
+| T35 đến T37 | Tự động | `tests/risks.test.ts` |
+| T38 đến T41 | Tự động | `tests/mcp.test.ts` |
+| T46 | Một phần | Phục hồi bản sao lưu demo 0.2.0 vào 0.3.0 và dùng thử đạt. Nâng cấp từ 0.1.0 tự động ở `tests/upgrade.test.ts` |
+
+Claude Code 2.1.358 kết nối được tới cổng (`claude mcp list` báo Connected). Các công cụ mới được gọi bằng yêu cầu MCP trực tiếp, chưa thử một cuộc hỏi đáp thật qua Claude Code hay công cụ AI khác.

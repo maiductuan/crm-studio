@@ -1,9 +1,10 @@
-import { Activity, ArrowDown, ArrowRightLeft, ArrowUp, BellRing, Building2, Columns3, Eye, History, KeyRound, ListChecks, Lock, LockOpen, Magnet, Pencil, Plus, ScrollText, Settings as Gear, SlidersHorizontal, Sparkles, Tags as TagsIcon, TextCursorInput, User, UserPlus, Users2, type LucideIcon } from 'lucide-react'
+import { Activity, ArrowDown, ArrowRightLeft, ArrowUp, BellRing, Building2, Columns3, Eye, History, KeyRound, ListChecks, Lock, LockOpen, Magnet, Pencil, PlugZap, Plus, ScrollText, Settings as Gear, SlidersHorizontal, Sparkles, Tags as TagsIcon, TextCursorInput, User, UserPlus, Users2, type LucideIcon } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { NavLink, Route, Routes } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { api, ApiError, dateTime, fromLocal, get, ROLE, toLocal, useMe, useSend, type Config } from '../api.ts'
 import AdminAi from './AdminAi.tsx'
+import AdminMcp from './AdminMcp.tsx'
 import { TagManager } from '../tags.tsx'
 import { Avatar, Dialog, Empty, Field, FormDialog, Head, Input, Load, PersonSelect, Select, Tag, Table, center } from '../ui.tsx'
 
@@ -11,8 +12,8 @@ export default function Admin() {
   return (
     <>
       <Head icon={Gear} title="Quản trị" />
-      <nav ref={center} className="tabs" aria-label="Quản trị">{([['', 'Người dùng', User], ['teams', 'Nhóm', Users2], ['config', 'Cấu hình', SlidersHorizontal], ['tags', 'Nhãn', TagsIcon], ['ai', 'Trợ lý AI', Sparkles], ['audit', 'Nhật ký', ScrollText], ['system', 'Hệ thống', Activity]] as [string, string, LucideIcon][]).map(([p, l, I]) => <NavLink key={p} to={p ? `/admin/${p}` : "/admin"} end><I />{l}</NavLink>)}</nav>
-      <Routes><Route index element={<Users />} /><Route path="teams" element={<Teams />} /><Route path="config" element={<Settings />} /><Route path="tags" element={<section className="panel narrow"><TagManager /></section>} /><Route path="ai" element={<AdminAi />} /><Route path="audit" element={<Audit />} /><Route path="system" element={<System />} /></Routes>
+      <nav ref={center} className="tabs" aria-label="Quản trị">{([['', 'Người dùng', User], ['teams', 'Nhóm', Users2], ['config', 'Cấu hình', SlidersHorizontal], ['tags', 'Nhãn', TagsIcon], ['ai', 'Trợ lý AI', Sparkles], ['mcp', 'Kết nối AI', PlugZap], ['audit', 'Nhật ký', ScrollText], ['system', 'Hệ thống', Activity]] as [string, string, LucideIcon][]).map(([p, l, I]) => <NavLink key={p} to={p ? `/admin/${p}` : "/admin"} end><I />{l}</NavLink>)}</nav>
+      <Routes><Route index element={<Users />} /><Route path="teams" element={<Teams />} /><Route path="config" element={<Settings />} /><Route path="tags" element={<section className="panel narrow"><TagManager /></section>} /><Route path="ai" element={<AdminAi />} /><Route path="mcp" element={<AdminMcp />} /><Route path="audit" element={<Audit />} /><Route path="system" element={<System />} /></Routes>
     </>
   )
 }
@@ -62,7 +63,7 @@ function Teams() {
   )
 }
 
-const KEY: Record<string, string> = { businessName: 'Tên doanh nghiệp', brandColor: 'Màu thương hiệu', timezone: 'Múi giờ', currency: 'Tiền tệ', workdays: 'Ngày làm việc', leadFirstContactHours: 'Hạn gọi lần đầu', quoteFollowupDays: 'Hẹn sau báo giá', reminderMinutesBefore: 'Nhắc trước', allowSkipStages: 'Bỏ qua giai đoạn', stages: 'Giai đoạn', sources: 'Nguồn khách', lossReasons: 'Lý do mất', disqualifyReasons: 'Lý do loại', customFields: 'Trường bổ sung' }
+const KEY: Record<string, string> = { businessName: 'Tên doanh nghiệp', brandColor: 'Màu thương hiệu', timezone: 'Múi giờ', currency: 'Tiền tệ', workdays: 'Ngày làm việc', leadFirstContactHours: 'Hạn gọi lần đầu', quoteFollowupDays: 'Hẹn sau báo giá', reminderMinutesBefore: 'Nhắc trước', allowSkipStages: 'Bỏ qua giai đoạn', riskQuietDays: 'Cảnh báo khi chưa liên hệ (ngày)', riskStageDays: 'Cảnh báo khi đứng một giai đoạn (ngày)', riskMoves: 'Cảnh báo khi dời một việc (lần)', stages: 'Giai đoạn', sources: 'Nguồn khách', lossReasons: 'Lý do mất', disqualifyReasons: 'Lý do loại', customFields: 'Trường bổ sung' }
 /** Tạo mã từ tên; mã cố định sau khi lưu để dữ liệu cũ không mất liên kết. */
 const slug = (s: string, used: string[]) => {
   const b = s.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^[^a-z]+|_+$/g, '').slice(0, 30) || 'muc'
@@ -92,6 +93,7 @@ function Settings() {
           <div className="field full"><span>Ngày làm việc</span><div className="chips">{['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((d, i) => <button type="button" key={d} aria-pressed={c.workdays.includes(i + 1)} onClick={() => put({ workdays: c.workdays.includes(i + 1) ? c.workdays.filter(x => x !== i + 1) : [...c.workdays, i + 1].sort() })}>{d}</button>)}</div></div></div></div>
         <div className="panel"><header><h2><BellRing />Thời hạn nhắc</h2></header><div className="fields">
           <Input label="Gọi lead mới trong (giờ)" min={1} {...num('leadFirstContactHours')} /><Input label="Hẹn lại sau báo giá (ngày làm việc)" min={1} {...num('quoteFollowupDays')} /><Input label="Nhắc trước giờ hẹn (phút)" min={0} {...num('reminderMinutesBefore')} />
+          <Input label="Cảnh báo khi chưa liên hệ từ (ngày)" min={1} {...num('riskQuietDays')} /><Input label="Cảnh báo khi đứng một giai đoạn từ (ngày)" min={1} {...num('riskStageDays')} /><Input label="Cảnh báo khi một việc bị dời từ (lần)" min={1} {...num('riskMoves')} />
           <label className="check full"><input type="checkbox" checked={c.allowSkipStages} onChange={e => put({ allowSkipStages: e.target.checked })} /> Cho phép bỏ qua giai đoạn</label></div></div>
         <div className="panel"><header><h2><Columns3 />Giai đoạn cơ hội</h2><button onClick={() => put({ stages: [...openStages, { key: slug('giai doan moi', c.stages.map(s => s.key)), name: 'Giai đoạn mới', kind: 'open' }, ...c.stages.filter(s => !openStages.includes(s))] })}><Plus />Thêm</button></header>
           <ul className="rows">{c.stages.map((s, i) => { const o = openStages.includes(s); return <li key={s.key}><input className="grow" aria-label={`Tên giai đoạn ${i + 1}`} value={s.name} onChange={e => upd('stages', i, { name: e.target.value })} />{s.kind !== 'open' && <Tag>{{ quoted: 'Báo giá', won: 'Thắng', lost: 'Thua' }[s.kind]}</Tag>}{o && <><button className="ghost" disabled={!i} aria-label={`Đưa ${s.name} lên`} onClick={() => put({ stages: swap(c.stages, i, i - 1) })}><ArrowUp /></button><button className="ghost" disabled={i >= openStages.length - 1} aria-label={`Đưa ${s.name} xuống`} onClick={() => put({ stages: swap(c.stages, i, i + 1) })}><ArrowDown /></button></>}{s.kind === 'open' && <button className="ghost" onClick={() => put({ stages: c.stages.filter(x => x !== s) })}>Bỏ</button>}</li> })}</ul></div>
@@ -117,8 +119,8 @@ function Settings() {
   )
 }
 
-const ACTION: Record<string, string> = { login: 'Đăng nhập', create: 'Tạo', update: 'Sửa', delete: 'Xóa', assign: 'Giao', transfer: 'Bàn giao', handover: 'Bàn giao toàn bộ', convert: 'Chuyển đổi', disqualify: 'Loại', stage: 'Chuyển giai đoạn', quote: 'Báo giá', export: 'Xuất dữ liệu', import: 'Nhập dữ liệu', lock: 'Khóa', unlock: 'Mở khóa', share: 'Chia sẻ', unshare: 'Thu hồi chia sẻ', rollback: 'Hoàn tác', upload: 'Tải tệp', cancel: 'Hủy', support_access: 'Truy cập hỗ trợ', password_change: 'Đổi mật khẩu', password_reset: 'Đặt lại mật khẩu', retry: 'Chạy lại', tag: 'Đổi nhãn', ai_apply: 'Áp dụng đề xuất AI', ai_opt_out: 'Đổi lựa chọn dùng AI' }
-const ENTITY: Record<string, string> = { user: 'người dùng', team: 'nhóm', config: 'cấu hình', company: 'khách hàng', contact: 'người liên hệ', lead: 'lead', deal: 'cơ hội', task: 'việc', companies: 'khách hàng', contacts: 'người liên hệ', leads: 'lead', deals: 'cơ hội', request: 'yêu cầu', job: 'tác vụ nền', tag: 'nhãn', ai_provider: 'nhà cung cấp AI', ai_settings: 'cài đặt AI', target: 'mục tiêu tháng' }
+const ACTION: Record<string, string> = { login: 'Đăng nhập', create: 'Tạo', update: 'Sửa', delete: 'Xóa', assign: 'Giao', transfer: 'Bàn giao', handover: 'Bàn giao toàn bộ', convert: 'Chuyển đổi', disqualify: 'Loại', stage: 'Chuyển giai đoạn', quote: 'Báo giá', export: 'Xuất dữ liệu', import: 'Nhập dữ liệu', lock: 'Khóa', unlock: 'Mở khóa', share: 'Chia sẻ', unshare: 'Thu hồi chia sẻ', rollback: 'Hoàn tác', upload: 'Tải tệp', cancel: 'Hủy', support_access: 'Truy cập hỗ trợ', password_change: 'Đổi mật khẩu', password_reset: 'Đặt lại mật khẩu', retry: 'Chạy lại', tag: 'Đổi nhãn', ai_apply: 'Áp dụng đề xuất AI', ai_opt_out: 'Đổi lựa chọn dùng AI', revoke: 'Thu hồi', risk_snooze: 'Để sau cảnh báo', risk_wrong: 'Báo cảnh báo không đúng' }
+const ENTITY: Record<string, string> = { user: 'người dùng', team: 'nhóm', config: 'cấu hình', company: 'khách hàng', contact: 'người liên hệ', lead: 'lead', deal: 'cơ hội', task: 'việc', companies: 'khách hàng', contacts: 'người liên hệ', leads: 'lead', deals: 'cơ hội', request: 'yêu cầu', job: 'tác vụ nền', tag: 'nhãn', ai_provider: 'nhà cung cấp AI', ai_settings: 'cài đặt AI', api_token: 'kết nối công cụ AI', mcp_settings: 'cài đặt kết nối AI', target: 'mục tiêu tháng' }
 function Audit() {
   const [offset, set] = useState(0), q = useQuery({ queryKey: ['audit', offset], queryFn: () => get<any[]>(`/audit?offset=${offset}`), placeholderData: x => x })
   return <Load q={q}>{list => <><Table><thead><tr><th>Thời điểm</th><th>Người thực hiện</th><th>Thao tác</th><th>Chi tiết</th></tr></thead><tbody>{list.map((a: any) => <tr key={a.id}><td className="num">{dateTime(a.at)}</td><td>{a.actor ?? 'Hệ thống'}</td><td>{ACTION[a.action] ?? a.action} {a.action !== 'login' && ENTITY[a.entity]}</td><td>{a.data && <details><summary>Xem</summary><pre>{JSON.stringify(a.data, null, 2)}</pre></details>}</td></tr>)}</tbody></Table>

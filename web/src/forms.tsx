@@ -58,13 +58,13 @@ export function RescheduleDialog({ task, onClose }: { task: any; onClose: () => 
     </FormDialog>
   )
 }
-export function TaskDialog({ parent, initial, onClose }: { parent: Parent; initial?: { title: string; type: string; due_at: string | null }; onClose: () => void }) {
+export function TaskDialog({ parent, initial, assignee, onClose }: { parent: Parent; initial?: { title: string; type: string; due_at: string | null }; assignee?: string; onClose: () => void }) {
   const send = useSend(), { user } = useMe()
   return (
     <FormDialog title="Thêm việc" submit="Thêm việc" onClose={onClose} onSubmit={v => send('POST', '/tasks', { ...parent, title: v.title, type: v.type, due_at: fromLocal(v.due_at!), assignee_id: v.user })}>
       <Input label="Việc cần làm" name="title" required autoFocus full defaultValue={initial?.title} />
       <Select label="Loại" name="type" value={initial?.type ?? 'call'} options={Object.entries(TASK_TYPE)} />
-      <PersonSelect label="Người làm" value={user.id} />
+      <PersonSelect label="Người làm" value={assignee ?? user.id} />
       <DueInput initial={initial?.due_at ? toLocal(initial.due_at) : undefined} />
     </FormDialog>
   )

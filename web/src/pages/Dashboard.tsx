@@ -3,8 +3,9 @@ import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { compactMoney, get, qs, time, useMe } from '../api.ts'
+import { RiskRows } from '../risks.tsx'
 import { GoalPanel, share } from '../targets.tsx'
-import { Avatar, Empty, Head, Load, Tag, Table } from '../ui.tsx'
+import { Avatar, Empty, Head, Load, Table } from '../ui.tsx'
 
 const Kpi = ({ icon: I, label, value, children }: { icon: LucideIcon; label: string; value: ReactNode; children: ReactNode }) => <div><dt><I />{label}</dt><dd>{value}</dd><small>{children}</small></div>
 /** Nêu thẳng số cùng kỳ thay vì phần trăm, vì phần trăm trên số nhỏ dễ gây hiểu sai. */
@@ -48,7 +49,7 @@ export default function Dashboard() {
           {!!all?.people.length && <optgroup label="Nhân viên">{all.people.map((x: any) => <option key={x.id} value={`owner:${x.id}`}>{x.name}</option>)}</optgroup>}</select>}
       </Head>
       <Load q={q} as="dashboard">{d => {
-        const max = Math.max(...d.pipeline.map((s: any) => s.value), 0), more = (d.attention[0]?.total ?? 0) - d.attention.length
+        const max = Math.max(...d.pipeline.map((s: any) => s.value), 0)
         return (
           <>
             <GoalPanel target={d.target} won={d.won.value} canSet={user.is_manager && user.role !== 'support' && !who} own={!user.is_manager || kind === 'owner'} />
@@ -63,7 +64,7 @@ export default function Dashboard() {
               <section className="panel"><header><h2><Target />Đang mở theo giai đoạn</h2></header>
                 <ul className="stages">{d.pipeline.map((s: any) => <li key={s.key}><div><span>{s.name}<small>{s.n} cơ hội</small></span><b className="num">{compactMoney(s.value)}</b></div><div className="bar" aria-hidden="true"><i style={{ width: `${max ? (s.value / max) * 100 : 0}%` }} /></div></li>)}</ul></section>
             </div>
-            <section className="panel"><header><h2><CircleAlert />Cần chú ý</h2></header>
+            <section className="panel"><header><h2><CircleAlert />Cơ hội cần chú ý</h2></header>
               <ul className="alerts">
                 <Alert icon={CircleAlert} n={d.alerts.tasks} to={who ? undefined : '/'}>việc quá hạn</Alert>
                 <Alert icon={CalendarX2} n={d.alerts.no_schedule}>cơ hội chưa có lịch</Alert>
@@ -71,10 +72,7 @@ export default function Dashboard() {
                 <Alert icon={Flag} n={d.alerts.past_close}>cơ hội quá ngày dự kiến chốt</Alert>
                 {user.is_manager && !who && <Alert icon={UserPlus} n={d.alerts.unassigned} to="/">lead chờ giao</Alert>}
               </ul>
-              {d.attention.length ? <ul className="rows">{d.attention.map((x: any) => <li key={x.id}><div className="grow"><strong><Link to={`/deals/${x.id}`}>{x.title}</Link></strong><p className="muted">{x.company_name} · {x.stage}{user.is_manager && ` · ${x.owner_name}`}</p></div>
-                <div className="why">{x.late_task && <Tag tone="bad">Việc quá hạn</Tag>}{x.no_schedule && <Tag tone="warn">Chưa có lịch</Tag>}{x.quote_days >= d.quote_wait_days && <Tag tone="warn">Báo giá chờ {x.quote_days} ngày</Tag>}{x.past_close && <Tag tone="warn">Quá ngày dự kiến chốt</Tag>}</div>
-                <b className="num sum">{compactMoney(x.value)}</b></li>)}</ul> : <Empty>Mọi cơ hội đang mở đều có lịch và đúng hẹn.</Empty>}
-              {more > 0 && <p className="muted">Còn {more} cơ hội khác cần chú ý.</p>}</section>
+              <RiskRows key={who} filter={kind ? { [kind]: id } : {}} first={8} /></section>
             {user.is_manager && <section className="panel"><header><h2><Users />Từng người</h2></header>{d.people.length ? <Table className="scroll"><thead><tr><th>Nhân viên</th><th className="r">Chốt tháng này</th><th className="r">Đạt mục tiêu</th><th className="r">Đang theo đuổi</th><th className="r">Liên hệ 7 ngày</th><th className="r">Việc quá hạn</th><th className="r">Chưa có lịch</th></tr></thead><tbody>{d.people.map((o: any) => <tr key={o.id}>
               <td><div className="person"><Avatar name={o.name} size="sm" />{who === `owner:${o.id}` ? o.name : <button className="link" onClick={() => { setWho(`owner:${o.id}`); window.scrollTo(0, 0) }}>{o.name}</button>}</div></td>
               <td className="r num">{compactMoney(o.won_value)}<small>{o.won_n} cơ hội</small></td><td className="r num">{o.target ? <>{share(o.won_value, o.target)}%<small>của {compactMoney(o.target)}</small></> : <span className="muted">Chưa đặt</span>}</td><td className="r num">{compactMoney(o.open_value)}<small>{o.open_n} cơ hội</small></td><td className="r num">{o.contacts}</td><td className={`r num ${o.late ? 'late' : ''}`}>{o.late}</td><td className={`r num ${o.no_schedule ? 'late' : ''}`}>{o.no_schedule}</td></tr>)}</tbody></Table> : <Empty>Chưa có nhân viên kinh doanh.</Empty>}</section>}

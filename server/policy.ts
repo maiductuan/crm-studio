@@ -15,12 +15,14 @@ const LEVEL = {
   handover: (u: User) => u.role === 'admin' || isManager(u),
   tags: (u: User) => u.role === 'admin' || isManager(u),
   export: (u: User) => hasBusiness(u) && u.can_export && u.role !== 'support',
+  tools: (u: User) => canUseTools(u),
 }
 export type Level = keyof typeof LEVEL
 const DENY: Partial<Record<Level, string>> = {
   business: 'Tài khoản quản trị này chưa được cấp quyền xem dữ liệu kinh doanh',
   manager: 'Chỉ quản lý được thực hiện thao tác này', admin: 'Chỉ quản trị viên được thực hiện thao tác này',
   tags: 'Chỉ quản lý được tạo và sửa nhãn', export: 'Bạn chưa được cấp quyền xuất dữ liệu',
+  tools: 'Tài khoản này không dùng được kết nối công cụ AI',
 }
 
 const list = (level: Level, routes: string) => routes.trim().split(/\s*\n\s*/).map(r => [r, level] as const)
@@ -37,6 +39,9 @@ export const POLICY: ReadonlyMap<string, Level> = new Map([
   ...list('business', `
     GET /dashboard
     GET /reports
+    GET /risks
+    POST /risks/:id/snooze
+    POST /risks/:id/feedback
     GET /today
     GET /search
     GET /duplicates
@@ -92,7 +97,16 @@ export const POLICY: ReadonlyMap<string, Level> = new Map([
     POST /tags
     PUT /tags/:id`),
   ...list('export', 'GET /exports/:entity'),
+  ...list('tools', `
+    GET /me/tokens
+    POST /me/tokens
+    DELETE /me/tokens/:id`),
   ...list('admin', `
+    GET /mcp/settings
+    PUT /mcp/settings
+    GET /mcp/tokens
+    DELETE /mcp/tokens/:id
+    GET /mcp/calls
     GET /users
     POST /users
     PUT /users/:id
@@ -119,6 +133,26 @@ export const POLICY: ReadonlyMap<string, Level> = new Map([
     POST /ai/price
     GET /ai/usage`),
 ])
+
+/** Quyền gọi từng công cụ đọc dành cho AI. Tài khoản hỗ trợ không dùng được công cụ nào. */
+const TOOL_POLICY: ReadonlyMap<string, Level> = new Map([
+  ...list('business', `
+    viec_hom_nay
+    tim_ho_so
+    danh_sach_co_hoi
+    xem_ho_so
+    tong_quan
+    bao_cao
+    co_hoi_rui_ro`),
+])
+export function requireToolPolicy(name: string) {
+  if (!TOOL_POLICY.has(name)) throw new Error(`Chưa khai báo quyền cho công cụ ${name} trong server/policy.ts`)
+}
+export const canUseTools = (u: User) => u.role !== 'support' && hasBusiness(u)
+export function enforceTool(u: User, name: string) {
+  const level = TOOL_POLICY.get(name)
+  if (!level || !canUseTools(u) || !LEVEL[level](u)) throw forbidden(level && DENY[level])
+}
 
 const levelOf = (method: string, url: string) => POLICY.get(`${method === 'HEAD' ? 'GET' : method} ${url.replace(/^\/api/, '')}`)
 /** Gọi lúc đăng ký từng API, để quên khai báo quyền là lỗi thấy ngay khi khởi động. */

@@ -44,25 +44,31 @@ async function changeStage(c: pg.PoolClient, u: User, deal: any, to: Stage, note
   return r
 }
 
+const dealQuery = page.extend({ status: z.enum(['open', 'won', 'lost', 'all']).default('open'), owner: uuidOpt, stage: optional(40), no_task: z.string().optional(), tag: uuidOpt })
+/** `close_from`, `close_to` và `no_ai` chỉ dành cho công cụ AI. */
+export async function listDeals(u: User, q: z.output<typeof dealQuery> & { close_from?: string | null; close_to?: string | null; no_ai?: boolean }) {
+  const p = new Params()
+  const like = q.q ? p.add(likePattern(q.q)) : ''
+  const where = [dealSql(p, u),
+    q.status === 'open' ? 'd.closed_at is null' : q.status !== 'all' && `s.kind=${p.add(q.status)}`,
+    q.owner && `d.owner_id=${p.add(q.owner)}`, q.stage && `d.stage_key=${p.add(q.stage)}`, q.tag && tagFilter(p, q.tag, 'd', 'deal_id'),
+    q.no_task && `not exists (select 1 from tasks t where t.deal_id=d.id and t.status='open')`,
+    q.close_from && `d.expected_close >= ${p.add(q.close_from)}::date`, q.close_to && `d.expected_close <= ${p.add(q.close_to)}::date`, q.no_ai && 'not c.ai_opt_out',
+    q.q && `(d.search like ${like} or c.search like ${like})`].filter(Boolean).join(' and ')
+  const from = `from deals d join companies c on c.id=d.company_id join stages s on s.key=d.stage_key join users u on u.id=d.owner_id where ${where}`
+  const total = await one(pool, `select count(*) n, coalesce(sum(d.value),0) value ${from}`, p.values)
+  const items = await rows(pool, `select d.id,d.title,d.value,d.currency,d.stage_key,d.stage_entered_at,d.expected_close,d.closed_at,d.lost_reason,d.version,d.owner_id,u.name owner_name,c.name company_name, ${tagsSql('d', 'deal_id')} tags,
+    (select min(t.due_at) from tasks t where t.deal_id=d.id and t.status='open') next_due,
+    (select max(a.at) from activities a where a.deal_id=d.id and a.type in ('call','meeting','email')) last_contact, k.name contact_name, coalesce(k.phone, c.phone) phone
+    ${from.replace('where', 'left join lateral (select k.name, k.phone from deal_contacts dc join contacts k on k.id=dc.contact_id where dc.deal_id=d.id order by k.name limit 1) k on true where')}
+    order by d.closed_at desc nulls first, d.stage_entered_at limit ${p.add(q.limit)} offset ${p.add(q.offset)}`, p.values)
+  return { total: total.n, value: total.value, items }
+}
+
 export function dealRoutes(app: FastifyInstance) {
   app.get('/deals', async req => {
     requireBusiness(req.user)
-    const q = parse(page.extend({ status: z.enum(['open', 'won', 'lost', 'all']).default('open'), owner: uuidOpt, stage: optional(40), no_task: z.string().optional(), tag: uuidOpt }), req.query)
-    const p = new Params()
-    const like = q.q ? p.add(likePattern(q.q)) : ''
-    const where = [dealSql(p, req.user),
-      q.status === 'open' ? 'd.closed_at is null' : q.status !== 'all' && `s.kind=${p.add(q.status)}`,
-      q.owner && `d.owner_id=${p.add(q.owner)}`, q.stage && `d.stage_key=${p.add(q.stage)}`, q.tag && tagFilter(p, q.tag, 'd', 'deal_id'),
-      q.no_task && `not exists (select 1 from tasks t where t.deal_id=d.id and t.status='open')`,
-      q.q && `(d.search like ${like} or c.search like ${like})`].filter(Boolean).join(' and ')
-    const from = `from deals d join companies c on c.id=d.company_id join stages s on s.key=d.stage_key join users u on u.id=d.owner_id where ${where}`
-    const total = await one(pool, `select count(*) n, coalesce(sum(d.value),0) value ${from}`, p.values)
-    const items = await rows(pool, `select d.id,d.title,d.value,d.currency,d.stage_key,d.stage_entered_at,d.expected_close,d.closed_at,d.lost_reason,d.version,d.owner_id,u.name owner_name,c.name company_name, ${tagsSql('d', 'deal_id')} tags,
-      (select min(t.due_at) from tasks t where t.deal_id=d.id and t.status='open') next_due,
-      (select max(a.at) from activities a where a.deal_id=d.id and a.type in ('call','meeting','email')) last_contact, k.name contact_name, coalesce(k.phone, c.phone) phone
-      ${from.replace('where', 'left join lateral (select k.name, k.phone from deal_contacts dc join contacts k on k.id=dc.contact_id where dc.deal_id=d.id order by k.name limit 1) k on true where')}
-      order by d.closed_at desc nulls first, d.stage_entered_at limit ${p.add(q.limit)} offset ${p.add(q.offset)}`, p.values)
-    return { total: total.n, value: total.value, items }
+    return listDeals(req.user, parse(dealQuery, req.query))
   })
 
   app.post('/deals', async req => {

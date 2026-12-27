@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { compactMoney, dateTime, daysSince, get, plainDate, shortDate, TASK_TYPE, time, useMe } from '../api.ts'
 import { AssignDialog, ContactDialog, LeadDialog, RescheduleDialog, TypeIcon } from '../forms.tsx'
+import { RiskRows } from '../risks.tsx'
 import { Avatar, Due, Head, Load, Tag } from '../ui.tsx'
 
 const parentLink = (t: any) => (t.deal_id ? `/deals/${t.deal_id}` : t.lead_id ? `/leads/${t.lead_id}` : t.company_id ? `/companies/${t.company_id}` : null)
@@ -38,6 +39,7 @@ export default function Today() {
       </Head>
       <Load q={q}>{d => (
         <>
+          {view === 'me' && <RiskRows filter={{ owner: user.id }} first={3} quiet={(list, n) => n > 0 && <section className="ledger" aria-labelledby="s-risk"><h2 id="s-risk"><CircleAlert />Cơ hội cần chú ý <span className="count num">{n}</span></h2>{list}</section>} />}
           <Section id="s-late" icon={CircleAlert} tone="is-late" title="Quá hạn" n={d.overdue.length}>{d.overdue.map((t: any) => <TaskRow key={t.id} t={t} view={view} ro={ro} setDlg={setDlg} stamp={<><b>{lateBy(t.due_at)}</b><small>{dateTime(t.due_at)}</small></>} />)}</Section>
           <Section id="s-today" icon={CalendarCheck} title="Còn lại hôm nay" n={d.today.length} empty="Không còn việc nào đến hạn hôm nay.">{d.today.map((t: any) => <TaskRow key={t.id} t={t} view={view} ro={ro} setDlg={setDlg} stamp={<b>{time(t.due_at)}</b>} />)}</Section>
           <Section id="s-new" icon={UserPlus} title="Lead chờ giao" n={d.unassigned.length}>{d.unassigned.map((l: any) => <li key={l.id}><div className="stamp num"><b>{daysSince(l.created_at) || '<1'} ngày</b><small>đang chờ</small></div><Avatar name={l.name} /><div className="grow"><strong><Link to={`/leads/${l.id}`}>{l.name}</Link></strong><p className="muted">{[l.company_name, l.phone, src(l.source)].filter(Boolean).join(' · ')}</p></div>{!ro && <div className="actions"><button onClick={() => setDlg({ k: 'assign', x: l })}><UserPlus />Giao việc</button></div>}</li>)}</Section>

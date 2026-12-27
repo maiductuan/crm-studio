@@ -5,7 +5,7 @@ import { VERSION } from '../config.ts'
 import { AppError, invalid, notFound } from '../errors.ts'
 import { hashPassword, randomToken } from '../lib/password.ts'
 import { assignable, hasBusiness, requireAdmin, requireManager, type User } from '../access.ts'
-import { audit, notify } from '../domain.ts'
+import { audit, notify, revokeTokens } from '../domain.ts'
 import { applyConfig, configIssues, configSchema, getConfig } from '../settings.ts'
 import { idOf, mutate, parse, required, when } from '../http.ts'
 
@@ -87,6 +87,7 @@ export function adminRoutes(app: FastifyInstance) {
     const r = await pool.query('update users set password_hash=$2, must_change_password=true where id=$1', [id, await hashPassword(password)])
     if (!r.rowCount) throw notFound()
     await pool.query('delete from sessions where user_id=$1', [id])
+    await revokeTokens(pool, id, req.user.id)
     await audit(pool, req.user.id, 'password_reset', 'user', id)
     return { password }
   })
@@ -103,7 +104,7 @@ export function adminRoutes(app: FastifyInstance) {
       }
       const r = await c.query('update users set active=$2 where id=$1', [id, b.active])
       if (!r.rowCount) throw notFound()
-      if (!b.active) await c.query('delete from sessions where user_id=$1', [id])
+      if (!b.active) { await c.query('delete from sessions where user_id=$1', [id]); await revokeTokens(c, id, req.user.id) }
       await audit(c, req.user.id, b.active ? 'unlock' : 'lock', 'user', id)
     })
   })
@@ -184,7 +185,7 @@ export function adminRoutes(app: FastifyInstance) {
     const b = parse(z.object({ offset: z.coerce.number().int().min(0).default(0) }), req.query)
     const log = await rows(pool, 'select a.id,a.action,a.entity,a.entity_id,a.data,a.at,u.name actor from audit_logs a left join users u on u.id=a.user_id order by a.at desc limit 100 offset $1', [b.offset])
     // Quản trị viên không có quyền kinh doanh chỉ thấy ai làm gì, không thấy nội dung hồ sơ.
-    return hasBusiness(req.user) ? log : log.map(l => (['user', 'team', 'config', 'job', 'tag', 'ai_provider', 'ai_settings'].includes(l.entity) ? l : { ...l, data: null }))
+    return hasBusiness(req.user) ? log : log.map(l => (['user', 'team', 'config', 'job', 'tag', 'ai_provider', 'ai_settings', 'api_token', 'mcp_settings'].includes(l.entity) ? l : { ...l, data: null }))
   })
   app.get('/system', async req => {
     requireAdmin(req.user)

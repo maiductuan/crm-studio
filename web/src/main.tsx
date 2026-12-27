@@ -9,6 +9,7 @@ import './styles.css'
 import { api, ApiError, dateTime, get, MeContext, readableBrand, ROLE, setLocale, useMe, type Me } from './api.ts'
 import { Avatar, Empty, Form, FormDialog, Input, Load, Menu, useDebounced, center } from './ui.tsx'
 import { IntakeDialog, useAi } from './ai.tsx'
+import { ConnectDialog, ConnectItem } from './connect.tsx'
 import { Credit } from './credit.tsx'
 import { CompanyDialog, DealDialog, LeadDialog, TaskDialog } from './forms.tsx'
 import { ArrowDownUp, Bell as BellIcon, Building2, ChartColumn, ClipboardPaste, ChevronDown, Gauge, Handshake, KeyRound, ListTodo, LogOut, Magnet, PanelLeftClose, PanelLeftOpen, Plus, Search as SearchIcon, Settings, Sun, Target, type LucideIcon } from 'lucide-react'
@@ -68,6 +69,7 @@ function Shell() {
           <Menu align="right" className="account" label={`Tài khoản ${user.name}`} trigger={<><Avatar name={user.name} /><span className="label">{user.name}</span><ChevronDown /></>}>
             <li className="account-info"><strong>{user.name}</strong><small>{ROLE[user.role]}</small><small>{user.email}</small></li>
             <li><button onClick={() => setDlg('password')}><KeyRound />Đổi mật khẩu</button></li>
+            {user.has_business && user.role !== 'support' && <ConnectItem onOpen={() => setDlg('connect')} />}
             <li><button onClick={async () => { await api('POST', '/logout'); qc.clear(); location.href = '/' }}><LogOut />Đăng xuất</button></li></Menu></div></div>
         {user.role === 'support' && <p className="notice">Phiên hỗ trợ chỉ xem, hết hạn {dateTime(user.access_expires_at!)}. Mọi thao tác đều được ghi nhật ký.</p>}
         <main id="main" key={loc.pathname.split('/').slice(0, 3).join('/')}><Routes>
@@ -78,6 +80,7 @@ function Shell() {
         <Credit />
       </div>
       {dlg === 'password' && <FormDialog title="Đổi mật khẩu" submit="Đổi mật khẩu" onClose={close} onSubmit={changePassword}><PasswordFields /></FormDialog>}
+      {dlg === 'connect' && <ConnectDialog onClose={close} />}
       {dlg === 'lead' && <LeadDialog onClose={close} onDone={x => go(`/leads/${x.id}`)} />}
       {dlg === 'deal' && <DealDialog onClose={close} onDone={x => go(`/deals/${x.id}`)} />}
       {dlg === 'company' && <CompanyDialog onClose={close} onDone={x => go(`/companies/${x.id}`)} />}

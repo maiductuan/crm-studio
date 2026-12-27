@@ -9,6 +9,9 @@ const uniq = (a: string[]) => new Set(a).size === a.length
 const reasons = z.array(label).min(1, 'Cần ít nhất một lý do').refine(uniq, 'Lý do bị lặp')
 const validTz = (tz: string) => { try { new Intl.DateTimeFormat('en', { timeZone: tz }); return true } catch { return false } }
 
+/** Mốc cảnh báo cơ hội, thêm ở 0.3.0. Cấu hình lưu từ bản cũ không có các mốc này nên phải có mặc định. */
+const RISK = { riskQuietDays: 14, riskStageDays: 30, riskMoves: 3 }
+
 export const configSchema = z.strictObject({
   businessName: label,
   brandColor: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Màu phải có dạng #RRGGBB'),
@@ -19,6 +22,9 @@ export const configSchema = z.strictObject({
   quoteFollowupDays: z.int().min(1).max(60),
   reminderMinutesBefore: z.int().min(0).max(1440),
   allowSkipStages: z.boolean(),
+  riskQuietDays: z.int().min(1).max(365).default(RISK.riskQuietDays),
+  riskStageDays: z.int().min(1).max(365).default(RISK.riskStageDays),
+  riskMoves: z.int().min(1).max(50).default(RISK.riskMoves),
   stages: z.array(z.strictObject({ key: slug, name: label, kind: z.enum(['open', 'quoted', 'won', 'lost']) })),
   sources: z.array(z.strictObject({ key: slug, name: label })).min(1).refine(a => uniq(a.map(s => s.key)), 'Mã nguồn bị lặp'),
   lossReasons: reasons,
@@ -44,7 +50,7 @@ export type Stage = Config['stages'][number]
 
 export const defaultConfig: Config = {
   businessName: 'CRM Studio', brandColor: '#0f6b5c', timezone: 'Asia/Ho_Chi_Minh', currency: 'VND',
-  workdays: [1, 2, 3, 4, 5], leadFirstContactHours: 4, quoteFollowupDays: 2, reminderMinutesBefore: 15, allowSkipStages: true,
+  workdays: [1, 2, 3, 4, 5], leadFirstContactHours: 4, quoteFollowupDays: 2, reminderMinutesBefore: 15, allowSkipStages: true, ...RISK,
   stages: [
     { key: 'discovery', name: 'Khảo sát', kind: 'open' },
     { key: 'proposal', name: 'Đề xuất', kind: 'open' },
@@ -64,7 +70,7 @@ export const defaultConfig: Config = {
 
 export async function getConfig(c: Db): Promise<{ version: number; data: Config }> {
   const r = await one(c, 'select version, data from config_versions order by version desc limit 1')
-  return r ?? { version: 0, data: defaultConfig }
+  return r ? { version: r.version, data: { ...RISK, ...r.data } } : { version: 0, data: defaultConfig }
 }
 
 /** Kiểm tra thay đổi có an toàn với dữ liệu hiện có không. Trả danh sách lý do chặn. */

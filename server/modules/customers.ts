@@ -80,6 +80,15 @@ export async function transferCompany(c: pg.PoolClient, u: User, company: any, t
   if (to !== u.id) await notify(c, to, `${u.name} bàn giao cho bạn: ${company.name}`, `/companies/${company.id}`)
 }
 
+/** Mỗi loại hồ sơ trả tối đa `limit` dòng khớp từ khóa. */
+export async function searchRecords(u: User, q: string, limit = 6) {
+  const p = new Params(), like = p.add(likePattern(q)), n = p.add(limit)
+  return rows(pool, `
+    (select 'company' kind, c.id, c.name title, coalesce(c.phone,c.email) sub from companies c where (c.search like ${like} or exists (select 1 from company_contacts cc join contacts k on k.id=cc.contact_id where cc.company_id=c.id and k.search like ${like})) and ${companySql(p, u)} limit ${n})
+    union all (select 'deal', d.id, d.title, dc.name from deals d join companies dc on dc.id=d.company_id where d.search like ${like} and ${dealSql(p, u)} limit ${n})
+    union all (select 'lead', l.id, l.name, coalesce(l.company_name,l.phone,l.email) from leads l where l.search like ${like} and l.status in ('new','contacting') and ${leadSql(p, u)} limit ${n})`, p.values)
+}
+
 export function customerRoutes(app: FastifyInstance) {
   app.get('/companies', async req => {
     requireBusiness(req.user)
@@ -192,11 +201,6 @@ export function customerRoutes(app: FastifyInstance) {
 
   app.get('/search', async req => {
     requireBusiness(req.user)
-    const { q } = parse(z.object({ q: z.string().trim().min(2).max(100) }), req.query)
-    const p = new Params(), like = p.add(likePattern(q))
-    return rows(pool, `
-      (select 'company' kind, c.id, c.name title, coalesce(c.phone,c.email) sub from companies c where (c.search like ${like} or exists (select 1 from company_contacts cc join contacts k on k.id=cc.contact_id where cc.company_id=c.id and k.search like ${like})) and ${companySql(p, req.user)} limit 6)
-      union all (select 'deal', d.id, d.title, dc.name from deals d join companies dc on dc.id=d.company_id where d.search like ${like} and ${dealSql(p, req.user)} limit 6)
-      union all (select 'lead', l.id, l.name, coalesce(l.company_name,l.phone,l.email) from leads l where l.search like ${like} and l.status in ('new','contacting') and ${leadSql(p, req.user)} limit 6)`, p.values)
+    return searchRecords(req.user, parse(z.object({ q: z.string().trim().min(2).max(100) }), req.query).q)
   })
 }
