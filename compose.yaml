@@ -16,7 +16,7 @@ x-app: &app
 
 services:
   db:
-    image: postgres:17-alpine
+    image: postgres:19-alpine
     restart: unless-stopped
     environment: { POSTGRES_USER: crm, POSTGRES_DB: crm, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}" }
     volumes: [pgdata:/var/lib/postgresql/data]
