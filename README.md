@@ -4,20 +4,22 @@
 
 # CRM Studio
 
-**CRM mã nguồn mở, tự triển khai, cho công ty dịch vụ B2B bán theo dự án.**
+**CRM mã nguồn mở tích hợp trợ lý AI, tự triển khai, cho công ty dịch vụ B2B bán theo dự án.**
 
 Mỗi sáng nhân viên biết phải liên hệ ai, đã trao đổi gì và cần làm gì tiếp.<br>
+AI tóm tắt hồ sơ, gợi ý bước tiếp theo và biến đoạn chat với khách thành dữ liệu CRM.<br>
 Quản lý thấy ngay tháng này đạt bao nhiêu, cơ hội nào đang bị bỏ quên.
 
 [![CI](https://github.com/maiductuan/crm-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/maiductuan/crm-studio/actions/workflows/ci.yml)
 [![Giấy phép Apache-2.0 kèm điều kiện ghi công](https://img.shields.io/badge/license-Apache--2.0%20%2B%20ghi%20c%C3%B4ng-0f6b5c)](LICENSE)
+[![AI: Claude, OpenAI, Gemini, DeepSeek, Ollama](https://img.shields.io/badge/AI-Claude%20%7C%20OpenAI%20%7C%20Gemini%20%7C%20DeepSeek%20%7C%20Ollama-6b4fbb)](#trợ-lý-ai)
 ![Node.js 24+](https://img.shields.io/badge/node-%E2%89%A5%2024-0f6b5c)
 ![PostgreSQL 17](https://img.shields.io/badge/postgresql-17-0f6b5c)
 ![React 19](https://img.shields.io/badge/react-19-0f6b5c)
 
 **Tiếng Việt** · [English](README.en.md)
 
-[Chạy thử](#chạy-thử) · [Tính năng](#tính-năng) · [Cài đặt vận hành](#cài-đặt-vận-hành) · [Tài liệu](#tài-liệu) · [Đóng góp](#đóng-góp)
+[Trợ lý AI](#trợ-lý-ai) · [Chạy thử](#chạy-thử) · [Tính năng](#tính-năng) · [Cài đặt vận hành](#cài-đặt-vận-hành) · [Tài liệu](#tài-liệu) · [Đóng góp](#đóng-góp)
 
 </div>
 
@@ -31,7 +33,31 @@ Quản lý thấy ngay tháng này đạt bao nhiêu, cơ hội nào đang bị 
 - **Dữ liệu nằm trên máy chủ của bạn.** Không cần tài khoản của nhà phát triển, khóa kích hoạt hay dịch vụ cloud. Phần mềm không thu thập dữ liệu sử dụng.
 - **Làm cho cách bán hàng ở Việt Nam.** Giao diện tiếng Việt, tiền đồng, nhận diện khách trùng theo số điện thoại.
 - **Phân quyền chặt.** Mỗi người chỉ thấy hồ sơ của mình hoặc của nhóm. Mọi API đều phải khai báo quyền, thiếu thì máy chủ không khởi động.
-- **AI là tùy chọn.** Mặc định tắt, dùng khóa API của chính bạn. AI chỉ đề xuất, người dùng duyệt thì mới ghi vào hồ sơ.
+- **AI do bạn kiểm soát.** Tự chọn nhà cung cấp, dùng khóa API của mình hoặc chạy mô hình ngay trên máy nội bộ. AI chỉ đề xuất, người dùng duyệt thì mới ghi vào hồ sơ.
+
+## Trợ lý AI
+
+| Bạn cần | AI làm |
+|---|---|
+| Nắm nhanh một khách trước khi gọi | **Tóm tắt hồ sơ**, mỗi ý dẫn về đúng ghi chú, báo giá hoặc công việc gốc |
+| Biết nên làm gì tiếp | **Gợi ý việc tiếp theo** kèm lý do và thời điểm, để bạn xem rồi tạo việc |
+| Chuẩn bị gọi điện hoặc nhắn tin | **Soạn kịch bản** theo mục đích và kênh liên hệ |
+| Khỏi gõ lại đoạn chat, email, ghi chú họp | **Nhập liệu từ văn bản**: đọc ra khách hàng, nhu cầu, lịch hẹn để bạn duyệt từng mục |
+
+![Chi tiết cơ hội với phần tóm tắt của trợ lý AI](docs/images/chi-tiet.webp)
+
+**Dùng nhà cung cấp nào cũng được:** Claude, OpenAI, Gemini, DeepSeek, OpenRouter, Ollama chạy nội bộ, hoặc máy chủ tương thích OpenAI. Quản trị viên nhập khóa ngay trên giao diện, giá token tự điền với các hãng lớn.
+
+**An toàn cho dữ liệu khách hàng:**
+
+- Mặc định tắt. Chỉ gửi phần dữ liệu mà người bấm có quyền xem.
+- Che số điện thoại, email và mã số thuế trước khi gửi. Tên khách và nội dung trao đổi vẫn được gửi.
+- Đánh dấu từng khách không dùng AI, máy chủ sẽ chặn ở mọi tính năng.
+- Ngân sách tháng, hạn mức mỗi người, nhật ký chi phí từng lượt.
+- Khóa API được mã hóa, giao diện chỉ hiện 4 ký tự cuối.
+
+> [!IMPORTANT]
+> Phần AI đã kiểm thử tự động với máy chủ giả lập, chưa kiểm chứng với từng nhà cung cấp thật. Sau khi nhập khóa, hãy bấm **Kiểm tra** trong cài đặt. Cách bật: [docs/VAN-HANH.md](docs/VAN-HANH.md).
 
 ## Tính năng
 
@@ -47,11 +73,9 @@ Kéo thả giữa các giai đoạn, lọc theo người hoặc nhãn. Thẻ cho
 
 ![Bảng cơ hội](docs/images/co-hoi.webp)
 
-### Mọi trao đổi ở một nơi, có trợ lý AI
+### Mọi trao đổi ở một nơi
 
-Hồ sơ gồm người liên hệ, phiên bản báo giá, công việc và lịch sử. AI tóm tắt kèm dẫn nguồn, gợi ý việc tiếp theo, soạn kịch bản và đọc đoạn chat thành đề xuất để duyệt. Hỗ trợ Claude, OpenAI, Gemini, DeepSeek, OpenRouter, Ollama và máy chủ tương thích.
-
-![Chi tiết cơ hội với phần tóm tắt của trợ lý AI](docs/images/chi-tiet.webp)
+Hồ sơ gồm người liên hệ, phiên bản báo giá, công việc và lịch sử, cạnh phần [trợ lý AI](#trợ-lý-ai).
 
 ### Đặt mục tiêu và xem báo cáo
 

@@ -1,7 +1,8 @@
 {
   "name": "crm-studio",
   "version": "0.2.0",
-  "description": "CRM mã nguồn mở, tự triển khai cho công ty dịch vụ B2B",
+  "description": "CRM mã nguồn mở tích hợp trợ lý AI, tự triển khai cho công ty dịch vụ B2B",
+  "keywords": ["crm", "ai", "ai-assistant", "llm", "claude", "openai", "gemini", "ollama", "self-hosted", "sales", "b2b", "vietnamese"],
   "license": "SEE LICENSE IN LICENSE",
   "private": true,
   "type": "module",
