@@ -16,7 +16,11 @@ updates:
     directory: /deploy
     schedule: { interval: weekly }
     cooldown: { default-days: 7 }
+    # Lên phiên bản lớn cần người làm: PostgreSQL phải chuyển dữ liệu, Node phải đổi cả CI.
+    ignore: [{ dependency-name: '*', update-types: ['version-update:semver-major'] }]
   - package-ecosystem: docker-compose
     directory: /
     schedule: { interval: weekly }
     cooldown: { default-days: 7 }
+    # Lên phiên bản lớn cần người làm: PostgreSQL phải chuyển dữ liệu, Node phải đổi cả CI.
+    ignore: [{ dependency-name: '*', update-types: ['version-update:semver-major'] }]

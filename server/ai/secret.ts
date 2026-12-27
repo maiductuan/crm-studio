@@ -9,7 +9,7 @@ const key = () => {
 
 /** Mã hóa khóa API, gắn với mã nhà cung cấp để không thể tráo bản mã giữa hai dòng. */
 export function seal(text: string, id: string) {
-  const iv = randomBytes(12), c = createCipheriv('aes-256-gcm', key(), iv)
+  const iv = randomBytes(12), c = createCipheriv('aes-256-gcm', key(), iv, { authTagLength: 16 })
   c.setAAD(Buffer.from(id))
   const body = Buffer.concat([c.update(text, 'utf8'), c.final()])
   return ['v1', iv, c.getAuthTag(), body].map(x => (typeof x === 'string' ? x : x.toString('base64url'))).join('.')
@@ -19,7 +19,7 @@ export function open(sealed: string, id: string): string | null {
   try {
     const [v, iv, tag, body] = sealed.split('.')
     if (v !== 'v1') return null
-    const d = createDecipheriv('aes-256-gcm', key(), Buffer.from(iv!, 'base64url'))
+    const d = createDecipheriv('aes-256-gcm', key(), Buffer.from(iv!, 'base64url'), { authTagLength: 16 })
     d.setAAD(Buffer.from(id)); d.setAuthTag(Buffer.from(tag!, 'base64url'))
     return Buffer.concat([d.update(Buffer.from(body!, 'base64url')), d.final()]).toString('utf8')
   } catch { return null }

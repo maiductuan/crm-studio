@@ -15,7 +15,7 @@
 | T09 | Một phần | Đổi số giai đoạn, thời hạn nhắc và hoàn tác đã kiểm tra trên một bản cài. Chưa dựng hai bản cài song song |
 | T10 | Tự động | `tests/sales.test.ts` |
 | T11 | Một phần | Nâng cấp 0.1.0 lên 0.2.0 đã kiểm tra tự động (T32). Chưa diễn tập và ghi thời gian phục hồi |
-| T12 | Chưa kiểm chứng | CI có bước cài từ bản sao kho sạch nhưng chưa chạy lần nào |
+| T12 | Tự động | CI cài từ bản sao kho sạch bằng Docker Compose, tạo quản trị viên, sao lưu và phục hồi (đạt lần đầu 27-12-2026) |
 | T13 | Một phần | Mã không gọi dịch vụ ngoài, phông chữ nằm trong gói cài. Chưa thử trên máy ngắt mạng |
 | T14 | Một phần | Phục hồi hồ sơ, tệp, quyền và lịch hẹn đã kiểm tra tự động. Chưa diễn tập chuyển máy |
 | T15 | Chưa làm | Cần chạy khi có kho Git và image phát hành |

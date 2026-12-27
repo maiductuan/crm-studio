@@ -9,6 +9,8 @@
 - Mục tiêu tháng theo người, tiến độ trên Tổng quan.
 - Bảng quyền trung tâm cho mọi API, từ chối mặc định.
 - Sửa lỗi bảo mật: người được chia sẻ khách hàng có thể tự nhận khách về mình; trưởng nhóm khác có thể mở lại cơ hội đã đóng.
+- Quét bảo mật tự động cho thư viện, mã nguồn, image Docker và quy trình CI. Image chạy thật không còn npm.
+- Khóa AI đã lưu: từ chối bản mã có mã xác thực bị cắt ngắn.
 - Khung chờ lấp lánh theo đúng bố cục từng trang, biểu trưng hiện ngay khi mở ứng dụng.
 - Dữ liệu demo gồm hai nhóm, sáu nhân viên kinh doanh và sáu tháng số liệu.
 - Nhãn cho lead, khách hàng, cơ hội: gắn, lọc, xuất CSV.
